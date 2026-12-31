@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Outer soft expressive hub squircle -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:fillAlpha="0.96"
+        android:pathData="M54,24 C67,24 72,27 77,32 C82,37 84,42 84,54 C84,66 82,71 77,76 C72,81 67,84 54,84 C41,84 36,81 31,76 C26,71 24,66 24,54 C24,42 26,37 31,32 C36,27 41,24 54,24 Z" />
+    <!-- 2x2 store grid tiles representing apps inside the hub (with 'q' tail vibe on bottom-right) -->
+    <path
+        android:fillColor="#4C4AD8"
+        android:pathData="M39,35 L48,35 C50.2,35 52,36.8 52,39 L52,48 C52,50.2 50.2,52 48,52 L39,52 C36.8,52 35,50.2 35,48 L35,39 C35,36.8 36.8,35 39,35 Z" />
+    <path
+        android:fillColor="#00A6A0"
+        android:pathData="M60,35 L69,35 C71.2,35 73,36.8 73,39 L73,48 C73,50.2 71.2,52 69,52 L60,52 C57.8,52 56,50.2 56,48 L56,39 C56,36.8 57.8,35 60,35 Z" />
+    <path
+        android:fillColor="#FF7A59"
+        android:pathData="M39,56 L48,56 C50.2,56 52,57.8 52,60 L52,69 C52,71.2 50.2,73 48,73 L39,73 C36.8,73 35,71.2 35,69 L35,60 C35,57.8 36.8,56 39,56 Z" />
+    <path
+        android:fillColor="#6742C9"
+        android:pathData="M64.5,56 C69.2,56 73,59.8 73,64.5 C73,69.2 69.2,73 64.5,73 C59.8,73 56,69.2 56,64.5 C56,59.8 59.8,56 64.5,56 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M64.5,60.5 C66.7,60.5 68.5,62.3 68.5,64.5 C68.5,66.7 66.7,68.5 64.5,68.5 C62.3,68.5 60.5,66.7 60.5,64.5 C60.5,62.3 62.3,60.5 64.5,60.5 Z" />
+</vector>

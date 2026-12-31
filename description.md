@@ -1,0 +1,1 @@
+**qohub** is a personal Android app store for **semyqofu**'s GitHub projects, built with **Kotlin**, **Jetpack Compose**, and **Material 3 Expressive (M3E)**. It fetches repositories, releases, APK downloads, and localized markdown docs directly from GitHub, tracks installed versions, and handles updates seamlessly.
