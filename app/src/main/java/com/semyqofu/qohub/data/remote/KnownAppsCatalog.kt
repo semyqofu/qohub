@@ -32,6 +32,30 @@ data class KnownAppMetadata(
 object KnownAppsCatalog {
 
     private val knownByRepoName: Map<String, KnownAppMetadata> = mapOf(
+        "qohub" to KnownAppMetadata(
+            displayName = "qohub",
+            summary = "Личный Android-магазин приложений semyqofu в дизайне Material 3 Expressive: живые релизы с GitHub, установка APK, обновления и локализация.",
+            summaryEn = "Personal Android app store for semyqofu's GitHub projects in Material 3 Expressive: live releases, APK installer, updates tracking, and localization.",
+            category = AppCategory.UTILITIES,
+            packageId = "com.semyqofu.qohub",
+            siteSlug = "qohub",
+            accentHex = 0xFF4C4AD8,
+            lightScreenshots = listOf(
+                "screen-store-light.webp",
+                "screen-explore-light.webp",
+                "screen-detail-light.webp",
+                "screen-updates-light.webp",
+                "screen-settings-light.webp"
+            ),
+            darkScreenshots = listOf(
+                "screen-store-dark.webp",
+                "screen-explore-dark.webp",
+                "screen-detail-dark.webp",
+                "screen-updates-dark.webp",
+                "screen-settings-dark.webp"
+            ),
+            featured = true
+        ),
         "secuex" to KnownAppMetadata(
             displayName = "Secuex",
             summary = "Чистый Kotlin-клиент Matrix с E2EE (Olm/Megolm), офлайн-транскрипцией голоса, папками чатов и tuned LRA-хаптикой в стиле M3E.",

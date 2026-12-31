@@ -9,6 +9,7 @@
 
     <queries>
         <!-- Known apps by semyqofu -->
+        <package android:name="com.semyqofu.qohub" />
         <package android:name="com.semyqofu.exprule" />
         <package android:name="com.semyqofu.exschool" />
         <package android:name="com.semyqofu.secuex" />

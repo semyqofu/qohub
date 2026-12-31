@@ -13,6 +13,8 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
@@ -20,6 +22,7 @@ import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -312,20 +315,28 @@ private fun QohubAppRoot(
             }
 
             // Material 3 Expressive Floating Navigation Bar (Compact screens — exact Exprule style)
+            // Uses pure translation (no fadeIn/fadeOut offscreen alpha layer) and inner padding
+            // so the CircleShape shadow outline is never clipped or turned square during transitions.
+            val navBarSlideSpec = remember {
+                spring<IntOffset>(
+                    dampingRatio = Spring.DampingRatioNoBouncy,
+                    stiffness = Spring.StiffnessMediumLow
+                )
+            }
             AnimatedVisibility(
                 visible = !useRail && state.selectedApp == null && state.screenshotViewer == null,
-                enter = fadeIn() + slideInVertically { it },
-                exit = fadeOut() + slideOutVertically { it },
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .navigationBarsPadding()
-                    .padding(horizontal = MdSpacing.md, vertical = MdSpacing.sm)
+                enter = slideInVertically(animationSpec = navBarSlideSpec) { it },
+                exit = slideOutVertically(animationSpec = navBarSlideSpec) { it },
+                modifier = Modifier.align(Alignment.BottomCenter)
             ) {
                 ExpressiveFloatingNavBar(
                     items = PrimaryDestinations,
                     selectedTab = state.selectedTab,
                     updatesCount = updatesCount,
-                    onSelectTab = { viewModel.selectTab(it) }
+                    onSelectTab = { viewModel.selectTab(it) },
+                    modifier = Modifier
+                        .navigationBarsPadding()
+                        .padding(horizontal = MdSpacing.md, vertical = MdSpacing.sm)
                 )
             }
 

@@ -117,7 +117,27 @@ class QohubViewModel(application: Application) : AndroidViewModel(application) {
     init {
         val savedSettings = storage.loadSettings()
         val cached = storage.loadCatalog()
-        val initialApps = cached?.apps?.let { installedMonitor.enrichWithInstalledState(it) } ?: emptyList()
+        val initialApps = cached?.apps
+            ?.map { app ->
+                val known = KnownAppsCatalog.find(app.repo.name)
+                if (known != null) {
+                    app.copy(
+                        displayName = known.displayName,
+                        category = known.category,
+                        packageId = app.packageId ?: known.packageId,
+                        iconUrl = app.iconUrl ?: known.iconUrl,
+                        siteUrl = app.siteUrl ?: known.siteUrl,
+                        lightScreenshots = app.lightScreenshots.ifEmpty { known.fullLightScreenshots },
+                        darkScreenshots = app.darkScreenshots.ifEmpty { known.fullDarkScreenshots },
+                        accentHex = app.accentHex ?: known.accentHex,
+                        isFeatured = app.isFeatured || known.featured
+                    )
+                } else {
+                    app
+                }
+            }
+            ?.let { installedMonitor.enrichWithInstalledState(it) }
+            ?: emptyList()
 
         _uiState.update {
             it.copy(

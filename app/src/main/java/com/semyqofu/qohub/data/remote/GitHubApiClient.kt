@@ -72,7 +72,7 @@ class GitHubApiClient(
                             repo.language.equals("Kotlin", ignoreCase = true)
 
                         val packageId = known?.packageId
-                            ?: if (isLikelyAndroid && !repo.name.equals("qohub", ignoreCase = true)) {
+                            ?: if (isLikelyAndroid) {
                                 runCatching {
                                     resolveApplicationId(cleanUser, repo, token)
                                 }.getOrNull()
@@ -133,8 +133,8 @@ class GitHubApiClient(
             val descRu = async { fetchRawMarkdown(owner, repo.name, branch, listOf("description.ru.md"), maxChars = 4_000) }
             val whatsNewEn = async { fetchRawMarkdown(owner, repo.name, branch, listOf("whatsnew.md"), maxChars = 16_000) }
             val whatsNewRu = async { fetchRawMarkdown(owner, repo.name, branch, listOf("whatsnew.ru.md"), maxChars = 16_000) }
-            val readmeEn = async { fetchRawMarkdown(owner, repo.name, branch, listOf("readme.md", "README.md"), maxChars = 64_000) }
-            val readmeRu = async { fetchRawMarkdown(owner, repo.name, branch, listOf("readme.ru.md", "README.ru.md"), maxChars = 64_000) }
+            val readmeEn = async { fetchRawMarkdown(owner, repo.name, branch, listOf("README.md", "readme.md"), maxChars = 64_000) }
+            val readmeRu = async { fetchRawMarkdown(owner, repo.name, branch, listOf("README.ru.md", "readme.ru.md"), maxChars = 64_000) }
 
             val docs = LocalizedDocs(
                 descriptionEn = descEn.await(),
