@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>qohub — личный магазин Android-приложений с GitHub</title>
+  <meta name="description" content="qohub — личный Android-магазин приложений и проектов semyqofu с GitHub в дизайне Material 3 Expressive (M3E): живые релизы, загрузка и установка APK, локализованная документация RU/EN, 4 палитры и AMOLED-режим.">
+  <meta name="color-scheme" content="light dark" id="metaColorScheme">
+  <meta name="theme-color" content="#775A00" id="metaThemeColor">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <script>
+    try {
+      var savedTheme = localStorage.getItem('qohub-theme');
+      if (savedTheme === 'light' || savedTheme === 'dark') {
+        document.getElementById('metaColorScheme').content = savedTheme;
+        document.documentElement.setAttribute('data-theme', savedTheme);
+      }
+      var savedAccent = localStorage.getItem('qohub-accent');
+      var allowed = ['yellow', 'indigo', 'cookie', 'sky', 'berry'];
+      document.documentElement.setAttribute(
+        'data-accent',
+        allowed.indexOf(savedAccent) >= 0 ? savedAccent : 'yellow'
+      );
+      if (localStorage.getItem('qohub-amoled') === 'true') {
+        document.documentElement.setAttribute('data-amoled', 'true');
+      }
+    } catch (_) {
+      document.documentElement.setAttribute('data-accent', 'yellow');
+    }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,400..800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=1">
+</head>
+<body>
+  <!-- Decorative MD3 Expressive backdrop shapes -->
+  <div class="ambient-layer" aria-hidden="true">
+    <div class="ambient-orb ambient-orb--primary"></div>
+    <div class="ambient-orb ambient-orb--tertiary"></div>
+    <svg class="ambient-shape ambient-shape--top" viewBox="0 0 200 200">
+      <path d="M198.7,100.0L198.2,106.4L195.9,112.6L190.9,118.1L182.8,122.2L173.5,124.9L165.7,127.2L162.1,130.6L162.9,136.3L166.4,144.4L169.8,153.6L170.8,162.1L168.9,168.9L165.0,174.1L160.1,178.3L154.5,181.6L147.9,183.0L140.2,181.6L131.9,177.1L124.3,171.4L118.1,167.7L113.6,168.3L109.7,173.8L105.4,182.1L100.0,190.0L93.8,195.1L87.2,197.1L80.8,196.7L74.5,195.2L68.6,192.5L63.7,187.6L60.6,179.8L59.5,170.2L59.2,161.1L57.8,155.0L53.5,153.0L45.9,154.1L36.4,155.8L27.1,155.9L19.9,153.5L14.9,149.1L11.5,143.6L9.0,137.7L8.1,131.2L9.8,124.2L14.8,117.0L21.9,110.3L28.3,104.7L30.9,100.0L28.3,95.3L21.9,89.7L14.8,83.0L9.8,75.8L8.1,68.8L9.0,62.3L11.5,56.4L14.9,50.9L19.9,46.5L27.1,44.1L36.4,44.2L45.9,45.9L53.5,47.0L57.8,45.0L59.2,38.9L59.5,29.8L60.6,20.2L63.7,12.4L68.6,7.5L74.5,4.8L80.8,3.3L87.2,2.9L93.8,4.9L100.0,10.0L105.4,17.9L109.7,26.2L113.6,31.7L118.1,32.3L124.3,28.6L131.9,22.9L140.2,18.4L147.9,17.0L154.5,18.4L160.1,21.7L165.0,25.9L168.9,31.1L170.8,37.9L169.8,46.4L166.4,55.6L162.9,63.7L162.1,69.4L165.7,72.8L173.5,75.1L182.8,77.8L190.9,81.9L195.9,87.4L198.2,93.6Z" />
+    </svg>
+    <svg class="ambient-shape ambient-shape--bottom" viewBox="0 0 200 200">
+      <path d="M198.7,100.0L197.7,106.4L194.0,112.4L186.4,117.2L177.0,120.6L170.4,123.9L169.7,128.9L174.0,136.5L178.6,145.4L180.0,153.5L178.0,159.9L174.1,165.0L168.8,168.8L161.3,169.9L151.9,167.7L143.0,164.3L136.9,164.0L134.2,169.4L132.7,178.8L129.9,188.0L125.2,193.9L119.2,196.7L112.8,197.5L106.3,196.0L100.0,190.7L94.6,182.3L90.1,174.8L85.5,172.9L79.4,177.0L71.7,183.4L63.7,187.6L56.7,187.8L50.7,185.5L45.6,181.4L42.3,175.2L41.9,166.3L43.6,156.4L44.1,149.0L40.1,146.0L31.4,145.8L21.4,145.4L13.7,142.6L9.1,137.6L6.6,131.7L6.1,125.2L8.8,118.1L15.4,111.1L22.8,105.1L26.1,100.0L22.8,94.9L15.4,88.9L8.8,81.9L6.1,74.8L6.6,68.3L9.1,62.4L13.7,57.4L21.4,54.6L31.4,54.2L40.1,54.0L44.1,51.0L43.6,43.6L41.9,33.7L42.3,24.8L45.6,18.6L50.7,14.5L56.7,12.2L63.7,12.4L71.7,16.6L79.4,23.0L85.5,27.1L90.1,25.2L94.6,17.7L100.0,9.3L106.3,4.0L112.8,2.5L119.2,3.3L125.2,6.1L129.9,12.0L132.7,21.2L134.2,30.6L136.9,36.0L143.0,35.7L151.9,32.3L161.3,30.1L168.8,31.2L174.1,35.0L178.0,40.1L180.0,46.5L178.6,54.6L174.0,63.5L169.7,71.1L170.4,76.1L177.0,79.4L186.4,82.8L194.0,87.6L197.7,93.6Z" />
+    </svg>
+  </div>
+
+  <!-- Top App Bar (MD3 Expressive Floating Pill) -->
+  <header class="top-bar-wrap">
+    <nav class="top-bar" aria-label="Основная навигация">
+      <a class="brand" href="#top">
+        <img class="brand__icon" src="assets/favicon.svg" alt="" width="36" height="36">
+        <span class="brand__name">qohub</span>
+      </a>
+
+      <div class="top-bar__links">
+        <a class="nav-link" href="#about" data-i18n="nav.about">О приложении</a>
+        <a class="nav-link" href="#features" data-i18n="nav.features">Возможности</a>
+        <a class="nav-link" href="#lab" data-i18n="nav.lab">Интерактив</a>
+        <a class="nav-link" href="#download" data-i18n="nav.download">Скачать</a>
+      </div>
+
+      <div class="top-bar__actions">
+        <button type="button" class="md-icon-btn" id="accentCycleBtn" aria-label="Сменить палитру" title="Palette">
+          <span class="accent-dot" aria-hidden="true"></span>
+        </button>
+        <button type="button" class="md-icon-btn" id="langToggle" aria-label="Switch language" title="RU / EN">
+          <span class="lang-badge" id="langLabel">EN</span>
+        </button>
+        <button type="button" class="md-icon-btn" id="themeToggle" aria-label="Переключить тему" title="Тема">
+          <svg class="icon-sun" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+        <a class="md-btn md-btn--filled md-btn--compact" href="#download">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          <span data-i18n="nav.cta">APK</span>
+        </a>
+      </div>
+    </nav>
+  </header>
+
+  <main id="top" class="page-shell">
+    <!-- Hero Section -->
+    <section class="hero" id="about" aria-labelledby="hero-title">
+      <div class="hero__content">
+        <div class="eyebrow-chip">
+          <svg class="eyebrow-chip__shape" viewBox="0 0 200 200" aria-hidden="true">
+            <path fill="currentColor" d="M198.7,100.0L198.2,106.4L195.9,112.6L190.9,118.1L182.8,122.2L173.5,124.9L165.7,127.2L162.1,130.6L162.9,136.3L166.4,144.4L169.8,153.6L170.8,162.1L168.9,168.9L165.0,174.1L160.1,178.3L154.5,181.6L147.9,183.0L140.2,181.6L131.9,177.1L124.3,171.4L118.1,167.7L113.6,168.3L109.7,173.8L105.4,182.1L100.0,190.0L93.8,195.1L87.2,197.1L80.8,196.7L74.5,195.2L68.6,192.5L63.7,187.6L60.6,179.8L59.5,170.2L59.2,161.1L57.8,155.0L53.5,153.0L45.9,154.1L36.4,155.8L27.1,155.9L19.9,153.5L14.9,149.1L11.5,143.6L9.0,137.7L8.1,131.2L9.8,124.2L14.8,117.0L21.9,110.3L28.3,104.7L30.9,100.0L28.3,95.3L21.9,89.7L14.8,83.0L9.8,75.8L8.1,68.8L9.0,62.3L11.5,56.4L14.9,50.9L19.9,46.5L27.1,44.1L36.4,44.2L45.9,45.9L53.5,47.0L57.8,45.0L59.2,38.9L59.5,29.8L60.6,20.2L63.7,12.4L68.6,7.5L74.5,4.8L80.8,3.3L87.2,2.9L93.8,4.9L100.0,10.0L105.4,17.9L109.7,26.2L113.6,31.7L118.1,32.3L124.3,28.6L131.9,22.9L140.2,18.4L147.9,17.0L154.5,18.4L160.1,21.7L165.0,25.9L168.9,31.1L170.8,37.9L169.8,46.4L166.4,55.6L162.9,63.7L162.1,69.4L165.7,72.8L173.5,75.1L182.8,77.8L190.9,81.9L195.9,87.4L198.2,93.6Z" />
+          </svg>
+          <span data-i18n="hero.eyebrow">Material 3 Expressive · Android 7.0+ · v1.0.0</span>
+        </div>
+
+        <h1 id="hero-title" class="hero__title" data-i18n="hero.title">
+          Личный магазин Android-приложений с GitHub
+        </h1>
+
+        <p class="hero__subtitle" data-i18n="hero.subtitle">
+          <strong>qohub</strong> собирает все проекты <strong>semyqofu</strong> в одном приложении на <strong>Jetpack Compose</strong> и <strong>Material 3 Expressive</strong>: живые релизы и APK с GitHub API, локализованные <code>description*.md</code> и <code>README*.md</code>, отслеживание установленных версий и быстрое обновление в один тап.
+        </p>
+
+        <div class="hero__actions">
+          <a class="md-btn md-btn--filled md-btn--xl" href="https://github.com/semyqofu/qohub/releases/latest" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            <span data-i18n="hero.download">Релизы на GitHub</span>
+          </a>
+
+          <a class="md-btn md-btn--tonal md-btn--xl" href="#lab">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="2" y="4" width="20" height="16" rx="4"></rect>
+              <path d="M8 10h8M8 14h5"></path>
+            </svg>
+            <span data-i18n="hero.tryLab">Экраны и стек</span>
+          </a>
+
+          <a class="md-btn md-btn--outlined md-btn--xl" href="https://github.com/semyqofu/qohub" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
+              <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z" />
+            </svg>
+            <span data-i18n="hero.github">GitHub</span>
+          </a>
+        </div>
+
+        <dl class="hero__stats" aria-label="Ключевые показатели qohub">
+          <div class="stat-pill">
+            <dt data-i18n="stats.sourceLabel">Источник</dt>
+            <dd>GitHub API</dd>
+          </div>
+          <div class="stat-pill">
+            <dt data-i18n="stats.uiLabel">Дизайн</dt>
+            <dd>M3E · Spring</dd>
+          </div>
+          <div class="stat-pill">
+            <dt data-i18n="stats.langLabel">Языки</dt>
+            <dd>RU / EN</dd>
+          </div>
+        </dl>
+      </div>
+
+      <!-- Interactive MD3 Expressive Mini qohub Store Phone -->
+      <div class="hero__stage">
+        <div class="stage-backdrop" aria-hidden="true">
+          <svg class="stage-cookie" viewBox="0 0 200 200">
+            <path fill="currentColor" d="M198.7,100.0L198.5,106.5L197.6,112.9L195.9,119.1L193.1,124.9L188.8,130.2L183.2,134.5L176.5,137.7L169.2,140.0L162.0,141.5L155.6,142.7L150.4,144.2L146.6,146.6L144.2,150.4L142.7,155.6L141.5,162.0L140.0,169.2L137.7,176.5L134.5,183.2L130.2,188.8L124.9,193.1L119.1,195.9L112.9,197.6L106.5,198.5L100.0,198.7L93.5,198.5L87.1,197.6L80.9,195.9L75.1,193.1L69.8,188.8L65.5,183.2L62.3,176.5L60.0,169.2L58.5,162.0L57.3,155.6L55.8,150.4L53.4,146.6L49.6,144.2L44.4,142.7L38.0,141.5L30.8,140.0L23.5,137.7L16.8,134.5L11.2,130.2L6.9,124.9L4.1,119.1L2.4,112.9L1.5,106.5L1.3,100.0L1.5,93.5L2.4,87.1L4.1,80.9L6.9,75.1L11.2,69.8L16.8,65.5L23.5,62.3L30.8,60.0L38.0,58.5L44.4,57.3L49.6,55.8L53.4,53.4L55.8,49.6L57.3,44.4L58.5,38.0L60.0,30.8L62.3,23.5L65.5,16.8L69.8,11.2L75.1,6.9L80.9,4.1L87.1,2.4L93.5,1.5L100.0,1.3L106.5,1.5L112.9,2.4L119.1,4.1L124.9,6.9L130.2,11.2L134.5,16.8L137.7,23.5L140.0,30.8L141.5,38.0L142.7,44.4L144.2,49.6L146.6,53.4L150.4,55.8L155.6,57.3L162.0,58.5L169.2,60.0L176.5,62.3L183.2,65.5L188.8,69.8L193.1,75.1L195.9,80.9L197.6,87.1L198.5,93.5Z" />
+          </svg>
+        </div>
+
+        <div class="stage-column">
+          <div class="demo-phone" role="region" aria-label="Интерактивная витрина qohub">
+            <div class="store-header">
+              <div class="store-header__brand">
+                <img class="store-header__logo" src="assets/favicon.svg" alt="" width="34" height="34">
+                <div class="store-header__meta">
+                  <strong>qohub</strong>
+                  <span id="demoSyncLabel">github.com/semyqofu · cache</span>
+                </div>
+              </div>
+              <button type="button" class="store-refresh-btn" id="demoRefreshBtn" aria-label="Обновить каталог">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"></path>
+                  <path d="M21 3v5h-5"></path>
+                </svg>
+              </button>
+            </div>
+
+            <div class="store-search-wrap" id="demoSearchWrap" hidden>
+              <svg class="store-search-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="7"></circle>
+                <line x1="20" y1="20" x2="16.2" y2="16.2"></line>
+              </svg>
+              <input type="search" id="demoSearchInput" class="store-search" placeholder="Название, категория, пакет…" data-i18n-placeholder="demo.searchPlaceholder" aria-label="Поиск приложений">
+            </div>
+
+            <div class="store-chips" id="demoCategoryChips" role="group" aria-label="Категории приложений"></div>
+
+            <div class="store-list" id="demoAppList" aria-live="polite"></div>
+
+            <!-- Floating M3E Pill Navigation Bar (mirroring ExpressiveFloatingNavBar.kt) -->
+            <div class="mini-floating-nav" role="tablist" aria-label="Разделы мини-магазина">
+              <button type="button" class="mini-nav-btn is-active" data-mini-tab="store" role="tab" aria-selected="true">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M3 9l1-5h16l1 5"></path>
+                  <path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9"></path>
+                  <path d="M9 20v-6h6v6"></path>
+                </svg>
+                <span data-i18n="demo.tabStore">Витрина</span>
+              </button>
+              <button type="button" class="mini-nav-btn" data-mini-tab="explore" role="tab" aria-selected="false">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="9"></circle>
+                  <polygon points="15.5 8.5 13.5 13.5 8.5 15.5 10.5 10.5 15.5 8.5"></polygon>
+                </svg>
+                <span data-i18n="demo.tabExplore">Обзор</span>
+              </button>
+              <button type="button" class="mini-nav-btn" data-mini-tab="updates" role="tab" aria-selected="false">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="6" y="2" width="12" height="20" rx="3"></rect>
+                  <path d="M12 8v6"></path>
+                  <path d="M9.5 11.5L12 14l2.5-2.5"></path>
+                </svg>
+                <span data-i18n="demo.tabUpdates">Обновления</span>
+              </button>
+            </div>
+
+            <p class="demo-hint" data-i18n="demo.hint">Нажмите «Скачать» на любой карточке · симуляция загрузки APK</p>
+          </div>
+
+          <!-- Palette Switcher: Default M3E Yellow + 4 built-in palettes from Color.kt + AMOLED -->
+          <div class="accent-bar" role="group" aria-label="Палитры qohub">
+            <span class="accent-bar__label" data-i18n="accent.label">Палитра:</span>
+            <button type="button" class="accent-swatch is-active" data-accent-pick="yellow" title="M3E Yellow" aria-label="M3E Yellow" aria-pressed="true" style="--swatch:#F5BC00"></button>
+            <button type="button" class="accent-swatch" data-accent-pick="indigo" title="Космос (Indigo)" aria-label="Космос" aria-pressed="false" style="--swatch:#4C4AD8"></button>
+            <button type="button" class="accent-swatch" data-accent-pick="cookie" title="Печенька (Mint)" aria-label="Печенька" aria-pressed="false" style="--swatch:#3E8E26"></button>
+            <button type="button" class="accent-swatch" data-accent-pick="sky" title="Небо (Sky)" aria-label="Небо" aria-pressed="false" style="--swatch:#006495"></button>
+            <button type="button" class="accent-swatch" data-accent-pick="berry" title="Ягода (Berry)" aria-label="Ягода" aria-pressed="false" style="--swatch:#9C3869"></button>
+            <span class="accent-bar__name" id="accentName">M3E Yellow</span>
+            <button type="button" class="amoled-chip" id="amoledToggle" aria-pressed="false" title="AMOLED black in dark mode">AMOLED</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features Bento Grid -->
+    <section class="section" id="features" aria-labelledby="features-title">
+      <div class="section__head">
+        <span class="section__kicker" data-i18n="features.kicker">Возможности</span>
+        <h2 id="features-title" class="section__title" data-i18n="features.title">
+          Всё нужное для личного магазина на GitHub
+        </h2>
+        <p class="section__lead" data-i18n="features.lead">
+          Никаких ручных сборок списков — qohub напрямую синхронизируется с GitHub, показывает свежие релизы и красиво оформляет каждое приложение.
+        </p>
+      </div>
+
+      <div class="bento-grid">
+        <article class="m3-card m3-card--highlight">
+          <div class="m3-card__badge">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 2L2 7l10 5 10-5-10-5z"></path>
+              <path d="M2 17l10 5 10-5"></path>
+              <path d="M2 12l10 5 10-5"></path>
+            </svg>
+          </div>
+          <h3 class="m3-card__title" data-i18n="features.ghTitle">Живая интеграция с GitHub API и raw-документация</h3>
+          <p class="m3-card__text" data-i18n="features.ghText">
+            Автоматически загружает профиль, репозитории, релизы, размеры APK, звёзды и счётчики загрузок с офлайн-кэшем. Можно сменить GitHub-аккаунт источника и указать личный <strong>GitHub Personal Token</strong> (лимит 5 000 вместо 60 запросов/час). Локализованные markdown-файлы тянутся через <code>raw.githubusercontent.com</code> без расхода лимита API.
+          </p>
+          <div class="chip-row">
+            <span class="m3-chip"><code>description*.md</code></span>
+            <span class="m3-chip"><code>whatsnew*.md</code></span>
+            <span class="m3-chip"><code>README*.md</code></span>
+            <span class="m3-chip m3-chip--accent" data-i18n="features.ghChip">Офлайн-кэш</span>
+          </div>
+        </article>
+
+        <article class="m3-card">
+          <div class="m3-card__badge">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+          </div>
+          <h3 class="m3-card__title" data-i18n="features.apkTitle">Потоковая загрузка и установка APK</h3>
+          <p class="m3-card__text" data-i18n="features.apkText">
+            Скачивание через <strong>OkHttp</strong> с живым прогрессом и отменой, помощник для <code>REQUEST_INSTALL_PACKAGES</code>, запуск установщика через <code>FileProvider</code>, отслеживание пакетов и автоудаление APK после установки.
+          </p>
+        </article>
+
+        <article class="m3-card">
+          <div class="m3-card__badge">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+          </div>
+          <h3 class="m3-card__title" data-i18n="features.storeTitle">Витрина, Обзор и Обновления</h3>
+          <p class="m3-card__text" data-i18n="features.storeText">
+            Карусель избранного, чипы категорий, smart-кнопки (Скачать / Обновить / Открыть), мгновенный поиск по названию, языку, пакету и топикам, а также сравнение установленных версий с бейджем обновлений на капсуле навигации.
+          </p>
+        </article>
+
+        <article class="m3-card">
+          <div class="m3-card__badge">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="3" width="18" height="18" rx="4"></rect>
+              <circle cx="8.5" cy="8.5" r="1.5"></circle>
+              <polyline points="21 15 16 10 5 21"></polyline>
+            </svg>
+          </div>
+          <h3 class="m3-card__title" data-i18n="features.shotsTitle">Честные скриншоты и зум</h3>
+          <p class="m3-card__text" data-i18n="features.shotsText">
+            Превью в реальных пропорциях без обрезки с учётом темы и языка, полноэкранный просмотрщик с pinch-to-zoom и свайпами, парсинг Markdown для «Что нового» и раскрываемого README, история всех релизов.
+          </p>
+        </article>
+
+        <article class="m3-card">
+          <div class="m3-card__badge">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="2" y1="12" x2="22" y2="12"></line>
+              <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+            </svg>
+          </div>
+          <h3 class="m3-card__title" data-i18n="features.i18nTitle">Мгновенная локализация RU / EN</h3>
+          <p class="m3-card__text" data-i18n="features.i18nText">
+            Автоматически определяет язык системы (с откатом на English для остальных локалей) и переключает интерфейс в настройках <strong>Система / Русский / English</strong> мгновенно — без перезапуска <code>Activity</code>.
+          </p>
+        </article>
+
+        <article class="m3-card m3-card--wide">
+          <div class="m3-card__badge">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path>
+            </svg>
+          </div>
+          <h3 class="m3-card__title" data-i18n="features.m3eTitle">Material 3 Expressive, темы и адаптивность</h3>
+          <p class="m3-card__text" data-i18n="features.m3eText">
+            <code>MaterialExpressiveTheme</code> с spring-физикой (<code>MotionScheme.expressive()</code>), плавающая капсула навигации как в <strong>Exprule</strong> на смартфонах и адаптивный <code>NavigationRail</code> на планшетах и складных экранах. Поддержка динамических цветов Material You (Android 12+), 4 встроенных палитр (Космос, Печенька, Небо, Ягода), <strong>AMOLED чёрного фона</strong> и монохромной иконки для Android 13+.
+          </p>
+          <div class="chip-row">
+            <span class="m3-chip">Material You</span>
+            <span class="m3-chip">AMOLED #000000</span>
+            <span class="m3-chip">NavigationRail</span>
+            <span class="m3-chip" data-i18n="features.m3eChip">&lt;monochrome&gt;</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Interactive Lab: Screenshots / Localized Repo Docs / Stack & Code -->
+    <section class="section" id="lab" aria-labelledby="lab-title">
+      <div class="section__head">
+        <span class="section__kicker" data-i18n="lab.kicker">Интерактивный обзор</span>
+        <h2 id="lab-title" class="section__title" data-i18n="lab.title">
+          Экраны, документация и устройство проекта
+        </h2>
+        <p class="section__lead" data-i18n="lab.lead">
+          Переключайте вкладки ниже, чтобы осмотреть реальные скриншоты без строки состояния, изучить формат локализованных файлов для репозиториев и посмотреть стек.
+        </p>
+      </div>
+
+      <div class="lab-tabs" role="tablist" aria-label="Разделы обзора qohub">
+        <button type="button" class="lab-tab" data-tab="screens" role="tab" aria-selected="true" id="tab-screens" data-i18n="lab.tabScreens">Экраны M3E</button>
+        <button type="button" class="lab-tab" data-tab="docs" role="tab" aria-selected="false" id="tab-docs" data-i18n="lab.tabDocs">Файлы GitHub</button>
+        <button type="button" class="lab-tab" data-tab="arch" role="tab" aria-selected="false" id="tab-arch" data-i18n="lab.tabArch">Стек и код</button>
+      </div>
+
+      <!-- Tab Panel 1: Real Theme-Aware Screenshots (status bar cleanly removed) -->
+      <div class="lab-panel" id="panel-screens" role="tabpanel" aria-labelledby="tab-screens">
+        <div class="lab-panel-inner">
+          <p class="shots-note" data-i18n="shots.lead">
+            Нажмите на любой экран, чтобы открыть его в полном размере. Скриншоты автоматически переключаются между светлой и тёмной темой сайта.
+          </p>
+          <div class="screenshots-grid">
+            <figure class="shot-card">
+              <button type="button" class="shot-card__trigger" data-shot-index="0" aria-label="Увеличить скриншот витрины">
+                <div class="device-frame">
+                  <img src="assets/screenshots/screen-store-light.webp" alt="Главный экран витрины qohub с каруселью избранного Secuex, чипами категорий и списком Android-приложений" width="540" height="1200" loading="lazy">
+                </div>
+              </button>
+              <figcaption class="shot-card__caption">
+                <strong data-i18n="shots.s0Title">Витрина</strong>
+                <span data-i18n="shots.s0Desc">Карусель избранного, чипы категорий и плавающая капсула навигации.</span>
+              </figcaption>
+            </figure>
+
+            <figure class="shot-card">
+              <button type="button" class="shot-card__trigger" data-shot-index="1" aria-label="Увеличить скриншот обзора">
+                <div class="device-frame">
+                  <img src="assets/screenshots/screen-explore-light.webp" alt="Экран обзора qohub с поиском, фильтрами, статистикой проектов, загрузок и звёзд" width="540" height="1200" loading="lazy">
+                </div>
+              </button>
+              <figcaption class="shot-card__caption">
+                <strong data-i18n="shots.s1Title">Обзор и поиск</strong>
+                <span data-i18n="shots.s1Desc">Поиск по всем репозиториям и сводка проектов, загрузок и звёзд.</span>
+              </figcaption>
+            </figure>
+
+            <figure class="shot-card">
+              <button type="button" class="shot-card__trigger" data-shot-index="2" aria-label="Увеличить скриншот страницы приложения">
+                <div class="device-frame">
+                  <img src="assets/screenshots/screen-detail-light.webp" alt="Страница приложения Secuex в qohub с кнопками действий, метриками и скриншотами в реальных пропорциях" width="540" height="1200" loading="lazy">
+                </div>
+              </button>
+              <figcaption class="shot-card__caption">
+                <strong data-i18n="shots.s2Title">Страница приложения</strong>
+                <span data-i18n="shots.s2Desc">Версия, размер, загрузки, звёзды и скриншоты без обрезки.</span>
+              </figcaption>
+            </figure>
+
+            <figure class="shot-card">
+              <button type="button" class="shot-card__trigger" data-shot-index="3" aria-label="Увеличить скриншот обновлений">
+                <div class="device-frame">
+                  <img src="assets/screenshots/screen-updates-light.webp" alt="Экран обновлений qohub со статусом Всё актуально и списком установленных приложений" width="540" height="1200" loading="lazy">
+                </div>
+              </button>
+              <figcaption class="shot-card__caption">
+                <strong data-i18n="shots.s3Title">Обновления</strong>
+                <span data-i18n="shots.s3Desc">Сравнение установленных версий с GitHub-релизами и управление APK.</span>
+              </figcaption>
+            </figure>
+
+            <figure class="shot-card">
+              <button type="button" class="shot-card__trigger" data-shot-index="4" aria-label="Увеличить скриншот настроек">
+                <div class="device-frame">
+                  <img src="assets/screenshots/screen-settings-light.webp" alt="Экран настроек qohub с профилем GitHub, выбором языка, темы, динамических цветов и AMOLED-режима" width="540" height="1200" loading="lazy">
+                </div>
+              </button>
+              <figcaption class="shot-card__caption">
+                <strong data-i18n="shots.s4Title">Настройки</strong>
+                <span data-i18n="shots.s4Desc">Смена источника GitHub, язык RU/EN, тема, Material You и AMOLED.</span>
+              </figcaption>
+            </figure>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab Panel 2: Localized GitHub Docs Preview -->
+      <div class="lab-panel" id="panel-docs" role="tabpanel" aria-labelledby="tab-docs" hidden="until-found">
+        <div class="lab-panel-inner docs-lab">
+          <div class="docs-lab__controls">
+            <h3 class="m3-card__title" data-i18n="docs.title">Локализованная документация из корня репозитория</h3>
+            <p class="m3-card__text" data-i18n="docs.desc">
+              Добавьте любой из этих markdown-файлов в ветку по умолчанию вашего GitHub-репозитория — <strong>qohub</strong> автоматически подтянет их через <code>raw.githubusercontent.com</code> (0 запросов к лимиту API).
+            </p>
+            <div class="docs-file-list" role="group" aria-label="Файлы документации">
+              <button type="button" class="doc-file-btn is-active" data-doc="description">
+                <strong>description.md / description.ru.md</strong>
+                <span data-i18n="docs.fDesc">Краткое описание для карточек и страницы приложения</span>
+              </button>
+              <button type="button" class="doc-file-btn" data-doc="whatsnew">
+                <strong>whatsnew.md / whatsnew.ru.md</strong>
+                <span data-i18n="docs.fWhatsNew">Блок «Что нового» (фолбэк — текст GitHub-релиза)</span>
+              </button>
+              <button type="button" class="doc-file-btn" data-doc="readme">
+                <strong>README.md / README.ru.md</strong>
+                <span data-i18n="docs.fReadme">Раскрываемый раздел README с парсингом Markdown</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="docs-lab__viewer">
+            <div class="scope-header">
+              <strong id="docViewerPath">raw.githubusercontent.com/semyqofu/qohub/main/description.ru.md</strong>
+              <span class="scope-meta" id="docViewerMeta">0 API quota</span>
+            </div>
+            <pre class="doc-preview"><code id="docViewerCode"></code></pre>
+            <p class="doc-note" id="docViewerNote" data-i18n="docs.note">
+              Порядок выбора: точный язык системы/настройки → описание GitHub-релиза или репозитория → противоположный язык.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab Panel 3: Tech Stack, Structure & Permissions -->
+      <div class="lab-panel" id="panel-arch" role="tabpanel" aria-labelledby="tab-arch" hidden="until-found">
+        <div class="lab-panel-inner arch-grid">
+          <div class="arch-card">
+            <h3 class="m3-card__title" data-i18n="arch.stackTitle">Технологический стек</h3>
+            <div class="table-wrap">
+              <table class="stack-table">
+                <thead>
+                  <tr>
+                    <th data-i18n="arch.colLayer">Слой</th>
+                    <th data-i18n="arch.colTech">Технология</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td data-i18n="arch.lLang">Язык</td>
+                    <td>Kotlin <code>2.4.21</code> (JVM 17)</td>
+                  </tr>
+                  <tr>
+                    <td data-i18n="arch.lUi">Интерфейс</td>
+                    <td>Jetpack Compose <code>2026.11.01</code>, Material 3 Expressive, <code>graphics-shapes:1.0.1</code></td>
+                  </tr>
+                  <tr>
+                    <td data-i18n="arch.lNet">Сеть и JSON</td>
+                    <td>OkHttp <code>5.5.1</code>, Gson <code>2.15.0</code></td>
+                  </tr>
+                  <tr>
+                    <td data-i18n="arch.lAsync">Асинхронность</td>
+                    <td>Coroutines <code>1.11.0</code>, Lifecycle <code>2.11.1</code>, Activity Compose <code>1.13.0</code></td>
+                  </tr>
+                  <tr>
+                    <td data-i18n="arch.lMedia">Изображения</td>
+                    <td>Coil <code>2.7.0</code> (<code>coil-compose</code>, <code>coil-svg</code>)</td>
+                  </tr>
+                  <tr>
+                    <td data-i18n="arch.lTest">Тестирование</td>
+                    <td>JUnit <code>4.13.2</code></td>
+                  </tr>
+                  <tr>
+                    <td>Android SDK</td>
+                    <td><code>minSdk 24</code> · <code>targetSdk 37</code> · <code>compileSdk 37.1</code> · AGP <code>9.5.1</code></td>
+                  </tr>
+                  <tr>
+                    <td data-i18n="arch.lPkg">Пакет</td>
+                    <td><code>com.semyqofu.qohub</code></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="arch-card">
+            <h3 class="m3-card__title" data-i18n="arch.treeTitle">Модульная структура</h3>
+            <pre class="code-tree"><code>app/src/main/java/com/semyqofu/qohub/
+├── QohubApplication.kt
+├── MainActivity.kt
+├── data/
+│   ├── install/
+│   │   ├── ApkInstaller.kt          # OkHttp stream &amp; FileProvider
+│   │   └── InstalledAppsMonitor.kt  # Package broadcasts &amp; versions
+│   ├── local/QohubStorage.kt        # Offline cache &amp; prefs
+│   ├── model/StoreModels.kt
+│   └── remote/
+│       ├── GitHubApiClient.kt       # Repos, releases &amp; raw *.md
+│       └── KnownAppsCatalog.kt      # Curated metadata &amp; screenshots
+└── ui/
+    ├── QohubViewModel.kt
+    ├── i18n/AppStrings.kt           # Live RU / EN localization
+    ├── theme/                       # M3E Theme, 4 palettes, AMOLED
+    ├── components/                  # FloatingNavBar, BrandLogo
+    └── screens/                     # Store, Explore, Detail,
+                                     # Updates, Settings, Viewer</code></pre>
+
+            <h4 class="arch-sub" data-i18n="arch.permsTitle">Разрешения Android</h4>
+            <div class="chip-row">
+              <span class="m3-chip"><code>INTERNET</code></span>
+              <span class="m3-chip"><code>ACCESS_NETWORK_STATE</code></span>
+              <span class="m3-chip"><code>REQUEST_INSTALL_PACKAGES</code></span>
+              <span class="m3-chip"><code>REQUEST_DELETE_PACKAGES</code></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Download & Build Banner -->
+    <section class="section" id="download" aria-labelledby="download-title">
+      <div class="download-banner">
+        <div class="download-banner__info">
+          <span class="section__kicker section__kicker--on-container" data-i18n="dl.kicker">Скачать и собрать</span>
+          <h2 id="download-title" class="download-banner__title" data-i18n="dl.title">
+            Попробуйте qohub на Android
+          </h2>
+          <p class="download-banner__text" data-i18n="dl.text">
+            Скачайте свежий APK из GitHub Releases или соберите проект локально одной командой. После установки qohub сам подтянет последние версии всех приложений.
+          </p>
+
+          <div class="download-banner__meta">
+            <span class="meta-pill" data-latest-version>v1.0.0</span>
+            <span class="meta-pill">Android 7.0+ (API 24)</span>
+            <span class="meta-pill">Kotlin · Jetpack Compose</span>
+            <span class="meta-pill">M3E</span>
+          </div>
+
+          <div class="download-banner__actions">
+            <a class="md-btn md-btn--filled md-btn--xl" id="apkDownloadBtn" href="https://github.com/semyqofu/qohub/releases/latest/download/app-release.apk" download="app-release.apk">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+              <span data-i18n="dl.cta">Скачать app-release.apk</span>
+            </a>
+
+            <button type="button" class="md-btn md-btn--surface md-btn--xl" id="copyBuildBtn">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="9" y="9" width="13" height="13" rx="2"></rect>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+              </svg>
+              <span id="copyBuildLabel" data-i18n="dl.copyBtn">Копировать команду сборки</span>
+            </button>
+
+            <a class="md-btn md-btn--outlined md-btn--xl" href="https://github.com/semyqofu/qohub" target="_blank" rel="noopener noreferrer">
+              <span data-i18n="dl.repoBtn">Исходный код</span>
+            </a>
+          </div>
+        </div>
+
+        <ol class="install-steps" aria-label="Как установить или собрать qohub">
+          <li>
+            <span class="step-num">1</span>
+            <div>
+              <strong data-i18n="dl.step1Title">Скачайте APK или клонируйте код</strong>
+              <p data-i18n="dl.step1Text">Возьмите релиз на GitHub или выполните <code>git clone https://github.com/semyqofu/qohub.git</code>.</p>
+            </div>
+          </li>
+          <li>
+            <span class="step-num">2</span>
+            <div>
+              <strong data-i18n="dl.step2Title">Соберите при желании локально</strong>
+              <p data-i18n="dl.step2Text">Команда <code>./gradlew assembleRelease</code> (требуется JDK 17+ и Android SDK 37.1).</p>
+            </div>
+          </li>
+          <li>
+            <span class="step-num">3</span>
+            <div>
+              <strong data-i18n="dl.step3Title">Синхронизируйтесь с GitHub</strong>
+              <p data-i18n="dl.step3Text">Укажите свой никнейм (по умолчанию <code>semyqofu</code>) и при желании добавьте Personal Token.</p>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="site-footer__inner">
+      <div class="site-footer__brand">
+        <img src="assets/favicon.svg" alt="" width="24" height="24">
+        <span>qohub · Material 3 Expressive</span>
+      </div>
+      <div class="site-footer__links">
+        <a href="https://github.com/semyqofu/qohub" target="_blank" rel="noopener noreferrer" data-i18n="footer.repo">Репозиторий</a>
+        <a href="https://github.com/semyqofu/qohub/releases/latest" target="_blank" rel="noopener noreferrer" data-i18n="footer.releases">Релизы</a>
+        <a href="https://github.com/semyqofu" target="_blank" rel="noopener noreferrer" data-i18n="footer.author">Профиль GitHub</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Native HTML Dialog Lightbox with declarative light-dismiss -->
+  <dialog class="lightbox" id="lightbox" closedby="any" aria-labelledby="lightboxTitle">
+    <div class="lightbox__surface">
+      <div class="lightbox__header">
+        <div>
+          <h3 id="lightboxTitle" class="lightbox__title"></h3>
+          <p id="lightboxDesc" class="lightbox__desc"></p>
+        </div>
+        <button type="button" class="md-icon-btn" id="lightboxClose" aria-label="Закрыть">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div class="lightbox__media">
+        <button type="button" class="md-icon-btn lightbox__nav" id="lightboxPrev" aria-label="Предыдущий скриншот">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+        </button>
+        <img id="lightboxImg" src="" alt="" width="540" height="1200">
+        <button type="button" class="md-icon-btn lightbox__nav" id="lightboxNext" aria-label="Следующий скриншот">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="9 18 15 12 9 6"></polyline>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="app.js?v=1"></script>
+</body>
+</html>
