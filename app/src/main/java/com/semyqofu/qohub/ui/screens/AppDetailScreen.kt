@@ -203,7 +203,7 @@ fun AppDetailScreen(
                                             )
                                         )
                                     )
-                                    .padding(MdSpacing.lg)
+                                    .padding(MdSpacing.md)
                             ) {
                                 Column(verticalArrangement = Arrangement.spacedBy(MdSpacing.md)) {
                                     Row(
@@ -751,7 +751,7 @@ private fun DetailActionArea(
 
     Row(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(MdSpacing.xs),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         when {
@@ -759,13 +759,20 @@ private fun DetailActionArea(
                 Button(
                     onClick = onOpenGitHub,
                     shape = CircleShape,
+                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 0.dp),
                     modifier = Modifier
                         .weight(1f)
-                        .height(50.dp)
+                        .height(46.dp)
                 ) {
                     Icon(Icons.AutoMirrored.Rounded.OpenInNew, null, Modifier.size(18.dp))
-                    Spacer(Modifier.width(8.dp))
-                    Text(s.openOnGitHub, style = MaterialTheme.typography.labelLarge)
+                    Spacer(Modifier.width(6.dp))
+                    Text(
+                        text = s.openOnGitHub,
+                        style = MaterialTheme.typography.labelLarge,
+                        maxLines = 1,
+                        softWrap = false,
+                        overflow = TextOverflow.Ellipsis
+                    )
                 }
             }
 
@@ -777,25 +784,32 @@ private fun DetailActionArea(
                         containerColor = MaterialTheme.colorScheme.tertiary,
                         contentColor = MaterialTheme.colorScheme.onTertiary
                     ),
+                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 0.dp),
                     modifier = Modifier
                         .weight(1f)
-                        .height(50.dp)
+                        .height(46.dp)
                 ) {
                     Icon(Icons.Rounded.SystemUpdateAlt, null, Modifier.size(18.dp))
-                    Spacer(Modifier.width(8.dp))
-                    Text("${s.update} ${app.latestVersionName.orEmpty()}".trim(), style = MaterialTheme.typography.labelLarge)
+                    Spacer(Modifier.width(6.dp))
+                    Text(
+                        text = "${s.update} ${app.latestVersionName.orEmpty()}".trim(),
+                        style = MaterialTheme.typography.labelLarge,
+                        maxLines = 1,
+                        softWrap = false,
+                        overflow = TextOverflow.Ellipsis
+                    )
                 }
                 FilledTonalIconButton(
                     onClick = onOpenInstalledApp,
-                    modifier = Modifier.size(50.dp)
+                    modifier = Modifier.size(44.dp)
                 ) {
-                    Icon(Icons.Rounded.PlayArrow, contentDescription = s.open)
+                    Icon(Icons.Rounded.PlayArrow, contentDescription = s.open, modifier = Modifier.size(20.dp))
                 }
                 FilledTonalIconButton(
                     onClick = onUninstallApp,
-                    modifier = Modifier.size(50.dp)
+                    modifier = Modifier.size(44.dp)
                 ) {
-                    Icon(Icons.Rounded.DeleteOutline, contentDescription = s.uninstall)
+                    Icon(Icons.Rounded.DeleteOutline, contentDescription = s.uninstall, modifier = Modifier.size(20.dp))
                 }
             }
 
@@ -803,31 +817,38 @@ private fun DetailActionArea(
                 Button(
                     onClick = onOpenInstalledApp,
                     shape = CircleShape,
+                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 0.dp),
                     modifier = Modifier
                         .weight(1f)
-                        .height(50.dp)
+                        .height(46.dp)
                 ) {
                     Icon(Icons.Rounded.PlayArrow, null, Modifier.size(20.dp))
-                    Spacer(Modifier.width(6.dp))
-                    Text(s.open, style = MaterialTheme.typography.labelLarge)
+                    Spacer(Modifier.width(4.dp))
+                    Text(
+                        text = s.open,
+                        style = MaterialTheme.typography.labelLarge,
+                        maxLines = 1,
+                        softWrap = false,
+                        overflow = TextOverflow.Ellipsis
+                    )
                 }
                 FilledTonalIconButton(
                     onClick = onInstallOrUpdate,
-                    modifier = Modifier.size(50.dp)
+                    modifier = Modifier.size(44.dp)
                 ) {
-                    Icon(Icons.Rounded.Download, contentDescription = s.reinstallApk)
+                    Icon(Icons.Rounded.Download, contentDescription = s.reinstallApk, modifier = Modifier.size(20.dp))
                 }
                 FilledTonalIconButton(
                     onClick = onOpenSystemAppInfo,
-                    modifier = Modifier.size(50.dp)
+                    modifier = Modifier.size(44.dp)
                 ) {
-                    Icon(Icons.Rounded.Settings, contentDescription = s.appInfoSystem)
+                    Icon(Icons.Rounded.Settings, contentDescription = s.appInfoSystem, modifier = Modifier.size(20.dp))
                 }
                 FilledTonalIconButton(
                     onClick = onUninstallApp,
-                    modifier = Modifier.size(50.dp)
+                    modifier = Modifier.size(44.dp)
                 ) {
-                    Icon(Icons.Rounded.DeleteOutline, contentDescription = s.uninstall)
+                    Icon(Icons.Rounded.DeleteOutline, contentDescription = s.uninstall, modifier = Modifier.size(20.dp))
                 }
             }
 
@@ -838,13 +859,20 @@ private fun DetailActionArea(
                 Button(
                     onClick = onInstallOrUpdate,
                     shape = CircleShape,
+                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 0.dp),
                     modifier = Modifier
                         .weight(1f)
-                        .height(50.dp)
+                        .height(46.dp)
                 ) {
                     Icon(Icons.Rounded.Download, null, Modifier.size(18.dp))
-                    Spacer(Modifier.width(8.dp))
-                    Text("${s.install}$sizeLabel", style = MaterialTheme.typography.labelLarge)
+                    Spacer(Modifier.width(6.dp))
+                    Text(
+                        text = "${s.install}$sizeLabel",
+                        style = MaterialTheme.typography.labelLarge,
+                        maxLines = 1,
+                        softWrap = false,
+                        overflow = TextOverflow.Ellipsis
+                    )
                 }
             }
         }

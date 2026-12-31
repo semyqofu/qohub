@@ -21,9 +21,9 @@ object FormatUtils {
         val gb = mb / 1024.0
         val loc = localeFor(strings)
         return when {
-            gb >= 1.0 -> String.format(loc, "%.1f ${strings.unitGb}", gb)
-            mb >= 1.0 -> String.format(loc, "%.1f ${strings.unitMb}", mb)
-            else -> String.format(loc, "%.0f ${strings.unitKb}", kb.coerceAtLeast(1.0))
+            gb >= 1.0 -> String.format(loc, "%.1f\u00A0${strings.unitGb}", gb)
+            mb >= 1.0 -> String.format(loc, "%.1f\u00A0${strings.unitMb}", mb)
+            else -> String.format(loc, "%.0f\u00A0${strings.unitKb}", kb.coerceAtLeast(1.0))
         }
     }
 

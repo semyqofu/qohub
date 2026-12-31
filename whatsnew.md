@@ -1,3 +1,10 @@
+## v1.0.1
+
+- **Narrow screen layout fixes**: fixed wrapped/truncated labels on 384dp phones (Sony Xperia A204SO) — single-line **Open** / **Update** buttons on app details, full theme/language toggle labels in **Settings**, clean two-line metadata with non-breaking size units on app cards, and a single-line search placeholder in **Explore**.
+- **qohub self-listing**: added `qohub` to the built-in catalog with its icon, light/dark screenshots, and installed version detection (enabling self-updates).
+- **Floating nav bar shadow fix**: removed the alpha fade wrapper around the pill bar so its rounded `CircleShape` shadow never turns square during transitions.
+- **README lookup**: check uppercase `README.md` / `README.ru.md` first to avoid extra 404 requests.
+
 ## v1.0.0
 
 - **Initial release of qohub** — personal Android app store for semyqofu's GitHub projects in **Material 3 Expressive (M3E)**.

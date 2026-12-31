@@ -605,7 +605,7 @@ private fun FeaturedHeroCard(
                         text = KnownAppsCatalog.localizedSummary(app, s),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 3,
+                        maxLines = 4,
                         overflow = TextOverflow.Ellipsis
                     )
 
@@ -760,12 +760,15 @@ fun StoreAppCard(
                     )
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        horizontalArrangement = Arrangement.spacedBy(5.dp)
                     ) {
                         Text(
                             text = app.category.localizedLabel(s),
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            softWrap = false,
+                            overflow = TextOverflow.Ellipsis
                         )
                         if (app.repo.stargazersCount > 0) {
                             Text(
@@ -782,21 +785,30 @@ fun StoreAppCard(
                             Text(
                                 text = app.repo.stargazersCount.toString(),
                                 style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-                        app.latestApk?.size?.takeIf { it > 0L }?.let { bytes ->
-                            Text(
-                                text = "· ${FormatUtils.formatBytes(bytes, s)}",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                softWrap = false
                             )
                         }
                     }
-                    InstallStatusBadge(
-                        status = app.installStatus,
-                        versionText = app.latestVersionName
-                    )
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        InstallStatusBadge(
+                            status = app.installStatus,
+                            versionText = app.latestVersionName
+                        )
+                        app.latestApk?.size?.takeIf { it > 0L }?.let { bytes ->
+                            Text(
+                                text = FormatUtils.formatBytes(bytes, s),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                softWrap = false
+                            )
+                        }
+                    }
                 }
 
                 AppCompactActionButton(
