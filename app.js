@@ -1,12 +1,12 @@
 (() => {
   const ACCENTS = {
-    yellow: { name: 'M3E Yellow', lightMeta: '#775A00', darkMeta: '#171309' },
+    amber: { name: 'M3E Amber', lightMeta: '#8B4C01', darkMeta: '#180C00' },
     indigo: { name: 'Космос', nameEn: 'Indigo', lightMeta: '#4844C7', darkMeta: '#12121A' },
     cookie: { name: 'Печенька', nameEn: 'Cookie', lightMeta: '#2E6C18', darkMeta: '#10150E' },
     sky: { name: 'Небо', nameEn: 'Sky', lightMeta: '#00629E', darkMeta: '#101418' },
     berry: { name: 'Ягода', nameEn: 'Berry', lightMeta: '#983867', darkMeta: '#191114' },
   };
-  const ACCENT_ORDER = ['yellow', 'indigo', 'cookie', 'sky', 'berry'];
+  const ACCENT_ORDER = ['amber', 'indigo', 'cookie', 'sky', 'berry'];
 
   const I18N = {
     ru: {
@@ -436,7 +436,7 @@
 
   function currentAccent() {
     const attr = document.documentElement.getAttribute('data-accent');
-    return ACCENTS[attr] ? attr : 'yellow';
+    return ACCENTS[attr] ? attr : 'amber';
   }
 
   function updateThemeMeta() {

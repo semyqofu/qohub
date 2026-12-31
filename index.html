@@ -6,7 +6,7 @@
   <title>qohub — личный магазин Android-приложений с GitHub</title>
   <meta name="description" content="qohub — личный Android-магазин приложений и проектов semyqofu с GitHub в дизайне Material 3 Expressive (M3E): живые релизы, загрузка и установка APK, локализованная документация RU/EN, 4 палитры и AMOLED-режим.">
   <meta name="color-scheme" content="light dark" id="metaColorScheme">
-  <meta name="theme-color" content="#775A00" id="metaThemeColor">
+  <meta name="theme-color" content="#8B4C01" id="metaThemeColor">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <script>
     try {
@@ -16,22 +16,22 @@
         document.documentElement.setAttribute('data-theme', savedTheme);
       }
       var savedAccent = localStorage.getItem('qohub-accent');
-      var allowed = ['yellow', 'indigo', 'cookie', 'sky', 'berry'];
+      var allowed = ['amber', 'indigo', 'cookie', 'sky', 'berry'];
       document.documentElement.setAttribute(
         'data-accent',
-        allowed.indexOf(savedAccent) >= 0 ? savedAccent : 'yellow'
+        allowed.indexOf(savedAccent) >= 0 ? savedAccent : 'amber'
       );
       if (localStorage.getItem('qohub-amoled') === 'true') {
         document.documentElement.setAttribute('data-amoled', 'true');
       }
     } catch (_) {
-      document.documentElement.setAttribute('data-accent', 'yellow');
+      document.documentElement.setAttribute('data-accent', 'amber');
     }
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,400..800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=1">
+  <link rel="stylesheet" href="styles.css?v=2">
 </head>
 <body>
   <!-- Decorative MD3 Expressive backdrop shapes -->
@@ -221,12 +221,12 @@
           <!-- Palette Switcher: Default M3E Yellow + 4 built-in palettes from Color.kt + AMOLED -->
           <div class="accent-bar" role="group" aria-label="Палитры qohub">
             <span class="accent-bar__label" data-i18n="accent.label">Палитра:</span>
-            <button type="button" class="accent-swatch is-active" data-accent-pick="yellow" title="M3E Yellow" aria-label="M3E Yellow" aria-pressed="true" style="--swatch:#F5BC00"></button>
+            <button type="button" class="accent-swatch is-active" data-accent-pick="amber" title="M3E Amber" aria-label="M3E Amber" aria-pressed="true" style="--swatch:#F59A23"></button>
             <button type="button" class="accent-swatch" data-accent-pick="indigo" title="Космос (Indigo)" aria-label="Космос" aria-pressed="false" style="--swatch:#4C4AD8"></button>
             <button type="button" class="accent-swatch" data-accent-pick="cookie" title="Печенька (Mint)" aria-label="Печенька" aria-pressed="false" style="--swatch:#3E8E26"></button>
             <button type="button" class="accent-swatch" data-accent-pick="sky" title="Небо (Sky)" aria-label="Небо" aria-pressed="false" style="--swatch:#006495"></button>
             <button type="button" class="accent-swatch" data-accent-pick="berry" title="Ягода (Berry)" aria-label="Ягода" aria-pressed="false" style="--swatch:#9C3869"></button>
-            <span class="accent-bar__name" id="accentName">M3E Yellow</span>
+            <span class="accent-bar__name" id="accentName">M3E Amber</span>
             <button type="button" class="amoled-chip" id="amoledToggle" aria-pressed="false" title="AMOLED black in dark mode">AMOLED</button>
           </div>
         </div>
@@ -666,6 +666,6 @@
     </div>
   </dialog>
 
-  <script src="app.js?v=1"></script>
+  <script src="app.js?v=2"></script>
 </body>
 </html>

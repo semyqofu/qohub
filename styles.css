@@ -1,6 +1,6 @@
 /* ==========================================================================
    Material Design 3 Expressive Design Tokens — qohub
-   Default: M3E Yellow (Sunburst Gold) + 4 built-in palettes from Color.kt
+   Default: M3E Amber-Orange (matched to screenshots) + 4 built-in palettes from Color.kt
    ========================================================================== */
 :root {
   color-scheme: light dark;
@@ -12,42 +12,42 @@
     color-scheme: light;
   }
 
-  /* Default: M3E Yellow (Light) */
-  --md-sys-color-primary: #775a00;
+  /* Default: M3E Amber-Orange (Light, synced with qohub screenshots) */
+  --md-sys-color-primary: #8b4c01;
   --md-sys-color-on-primary: #ffffff;
-  --md-sys-color-primary-container: #ffe07d;
-  --md-sys-color-on-primary-container: #251a00;
+  --md-sys-color-primary-container: #ffd394;
+  --md-sys-color-on-primary-container: #2d1600;
 
-  --md-sys-color-secondary: #6b5d38;
+  --md-sys-color-secondary: #775835;
   --md-sys-color-on-secondary: #ffffff;
-  --md-sys-color-secondary-container: #f4e2b2;
-  --md-sys-color-on-secondary-container: #231a02;
+  --md-sys-color-secondary-container: #fcd9ae;
+  --md-sys-color-on-secondary-container: #2a1806;
 
-  --md-sys-color-tertiary: #4a6546;
+  --md-sys-color-tertiary: #5b6237;
   --md-sys-color-on-tertiary: #ffffff;
-  --md-sys-color-tertiary-container: #ccebc4;
-  --md-sys-color-on-tertiary-container: #082108;
+  --md-sys-color-tertiary-container: #dfe7b1;
+  --md-sys-color-on-tertiary-container: #191e00;
 
   --md-sys-color-error: #ba1a1a;
   --md-sys-color-on-error: #ffffff;
   --md-sys-color-error-container: #ffdad6;
   --md-sys-color-on-error-container: #410002;
 
-  --md-sys-color-surface: #fffbf0;
-  --md-sys-color-on-surface: #1f1b10;
-  --md-sys-color-on-surface-variant: #4e4635;
+  --md-sys-color-surface: #fff5ed;
+  --md-sys-color-on-surface: #231a0f;
+  --md-sys-color-on-surface-variant: #534434;
   --md-sys-color-surface-container-lowest: #ffffff;
-  --md-sys-color-surface-container-low: #fcf5e3;
-  --md-sys-color-surface-container: #f6efdc;
-  --md-sys-color-surface-container-high: #f0e9d6;
-  --md-sys-color-surface-container-highest: #eae3d0;
+  --md-sys-color-surface-container-low: #ffeedd;
+  --md-sys-color-surface-container: #fde5cc;
+  --md-sys-color-surface-container-high: #f7dcc1;
+  --md-sys-color-surface-container-highest: #f0d4b7;
 
-  --md-sys-color-outline: #7f7662;
-  --md-sys-color-outline-variant: #d1c6ae;
+  --md-sys-color-outline: #857360;
+  --md-sys-color-outline-variant: #d7c2ae;
 
-  --qohub-seed: #f5bc00;
-  --qohub-pill-active: #f7c942;
-  --qohub-on-pill-active: #251a00;
+  --qohub-seed: #f59a23;
+  --qohub-pill-active: #f59a23;
+  --qohub-on-pill-active: #2a1600;
 
   /* Typography */
   --md-ref-typeface-brand: 'Roboto Flex', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
@@ -181,35 +181,35 @@
 /* ---- Dark Mode: System preference ---- */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --md-sys-color-primary: #f7c942;
-    --md-sys-color-on-primary: #3e2e00;
-    --md-sys-color-primary-container: #594400;
-    --md-sys-color-on-primary-container: #ffe07d;
-    --md-sys-color-secondary: #d8c698;
-    --md-sys-color-on-secondary: #392f10;
-    --md-sys-color-secondary-container: #524623;
-    --md-sys-color-on-secondary-container: #f4e2b2;
-    --md-sys-color-tertiary: #b0cfa9;
-    --md-sys-color-on-tertiary: #1c361b;
-    --md-sys-color-tertiary-container: #324d30;
-    --md-sys-color-on-tertiary-container: #ccebc4;
+    --md-sys-color-primary: #fea853;
+    --md-sys-color-on-primary: #472700;
+    --md-sys-color-primary-container: #7a4600;
+    --md-sys-color-on-primary-container: #ffe1bc;
+    --md-sys-color-secondary: #e3c19c;
+    --md-sys-color-on-secondary: #412c12;
+    --md-sys-color-secondary-container: #5b4126;
+    --md-sys-color-on-secondary-container: #fcd9ae;
+    --md-sys-color-tertiary: #c3cc97;
+    --md-sys-color-on-tertiary: #2d330e;
+    --md-sys-color-tertiary-container: #434a22;
+    --md-sys-color-on-tertiary-container: #dfe7b1;
     --md-sys-color-error: #ffb4ab;
     --md-sys-color-on-error: #690005;
     --md-sys-color-error-container: #93000a;
     --md-sys-color-on-error-container: #ffdad6;
-    --md-sys-color-surface: #171309;
-    --md-sys-color-on-surface: #eae1ce;
-    --md-sys-color-on-surface-variant: #d1c6ae;
-    --md-sys-color-surface-container-lowest: #120e05;
-    --md-sys-color-surface-container-low: #201b10;
-    --md-sys-color-surface-container: #242014;
-    --md-sys-color-surface-container-high: #2f2a1e;
-    --md-sys-color-surface-container-highest: #3a3528;
-    --md-sys-color-outline: #9a907a;
-    --md-sys-color-outline-variant: #4e4635;
-    --qohub-seed: #f7c942;
-    --qohub-pill-active: #f7c942;
-    --qohub-on-pill-active: #251a00;
+    --md-sys-color-surface: #180c00;
+    --md-sys-color-on-surface: #f2dfcb;
+    --md-sys-color-on-surface-variant: #d5c2ac;
+    --md-sys-color-surface-container-lowest: #120900;
+    --md-sys-color-surface-container-low: #211203;
+    --md-sys-color-surface-container: #271707;
+    --md-sys-color-surface-container-high: #322110;
+    --md-sys-color-surface-container-highest: #3e2c1a;
+    --md-sys-color-outline: #9d8b77;
+    --md-sys-color-outline-variant: #534333;
+    --qohub-seed: #f59a23;
+    --qohub-pill-active: #f59a23;
+    --qohub-on-pill-active: #2a1600;
   }
 
   :root:not([data-theme="light"])[data-accent="indigo"] {
@@ -328,35 +328,35 @@
 
 /* ---- Dark Mode: Explicit toggle ---- */
 :root[data-theme="dark"] {
-  --md-sys-color-primary: #f7c942;
-  --md-sys-color-on-primary: #3e2e00;
-  --md-sys-color-primary-container: #594400;
-  --md-sys-color-on-primary-container: #ffe07d;
-  --md-sys-color-secondary: #d8c698;
-  --md-sys-color-on-secondary: #392f10;
-  --md-sys-color-secondary-container: #524623;
-  --md-sys-color-on-secondary-container: #f4e2b2;
-  --md-sys-color-tertiary: #b0cfa9;
-  --md-sys-color-on-tertiary: #1c361b;
-  --md-sys-color-tertiary-container: #324d30;
-  --md-sys-color-on-tertiary-container: #ccebc4;
+  --md-sys-color-primary: #fea853;
+  --md-sys-color-on-primary: #472700;
+  --md-sys-color-primary-container: #7a4600;
+  --md-sys-color-on-primary-container: #ffe1bc;
+  --md-sys-color-secondary: #e3c19c;
+  --md-sys-color-on-secondary: #412c12;
+  --md-sys-color-secondary-container: #5b4126;
+  --md-sys-color-on-secondary-container: #fcd9ae;
+  --md-sys-color-tertiary: #c3cc97;
+  --md-sys-color-on-tertiary: #2d330e;
+  --md-sys-color-tertiary-container: #434a22;
+  --md-sys-color-on-tertiary-container: #dfe7b1;
   --md-sys-color-error: #ffb4ab;
   --md-sys-color-on-error: #690005;
   --md-sys-color-error-container: #93000a;
   --md-sys-color-on-error-container: #ffdad6;
-  --md-sys-color-surface: #171309;
-  --md-sys-color-on-surface: #eae1ce;
-  --md-sys-color-on-surface-variant: #d1c6ae;
-  --md-sys-color-surface-container-lowest: #120e05;
-  --md-sys-color-surface-container-low: #201b10;
-  --md-sys-color-surface-container: #242014;
-  --md-sys-color-surface-container-high: #2f2a1e;
-  --md-sys-color-surface-container-highest: #3a3528;
-  --md-sys-color-outline: #9a907a;
-  --md-sys-color-outline-variant: #4e4635;
-  --qohub-seed: #f7c942;
-  --qohub-pill-active: #f7c942;
-  --qohub-on-pill-active: #251a00;
+  --md-sys-color-surface: #180c00;
+  --md-sys-color-on-surface: #f2dfcb;
+  --md-sys-color-on-surface-variant: #d5c2ac;
+  --md-sys-color-surface-container-lowest: #120900;
+  --md-sys-color-surface-container-low: #211203;
+  --md-sys-color-surface-container: #271707;
+  --md-sys-color-surface-container-high: #322110;
+  --md-sys-color-surface-container-highest: #3e2c1a;
+  --md-sys-color-outline: #9d8b77;
+  --md-sys-color-outline-variant: #534333;
+  --qohub-seed: #f59a23;
+  --qohub-pill-active: #f59a23;
+  --qohub-on-pill-active: #2a1600;
 }
 
 :root[data-theme="dark"][data-accent="indigo"] {
@@ -1402,8 +1402,8 @@ code {
 
 .amoled-chip[aria-pressed="true"] {
   background-color: #000000;
-  color: #f7c942;
-  border-color: #f7c942;
+  color: #fea853;
+  border-color: #fea853;
 }
 
 /* ==========================================================================
