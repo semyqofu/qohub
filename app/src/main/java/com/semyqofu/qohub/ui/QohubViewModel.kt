@@ -7,8 +7,11 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import coil.Coil
 import coil.annotation.ExperimentalCoilApi
+import com.semyqofu.qohub.BuildConfig
 import com.semyqofu.qohub.QohubApplication
+import com.semyqofu.qohub.data.remote.GitHubOAuthDeviceClient
 import com.semyqofu.qohub.data.remote.KnownAppsCatalog
+import kotlinx.coroutines.Job
 import com.semyqofu.qohub.ui.i18n.AppStrings
 import com.semyqofu.qohub.ui.i18n.resolveLanguage
 import com.semyqofu.qohub.ui.i18n.stringsFor
@@ -71,6 +74,17 @@ data class ScreenshotViewerState(
     val appName: String
 )
 
+sealed interface OAuthDeviceUiState {
+    data object Idle : OAuthDeviceUiState
+    data object NeedsClientId : OAuthDeviceUiState
+    data object RequestingCode : OAuthDeviceUiState
+    data class WaitingForUser(
+        val userCode: String,
+        val verificationUri: String
+    ) : OAuthDeviceUiState
+    data class Error(val message: String) : OAuthDeviceUiState
+}
+
 data class StoreUiState(
     val selectedTab: AppTab = AppTab.STORE,
     val settings: StoreSettings = StoreSettings(),
@@ -89,7 +103,8 @@ data class StoreUiState(
     val cachedApks: List<CachedApk> = emptyList(),
     val imageCacheBytes: Long = 0L,
     val pendingPermission: PendingInstallPermission? = null,
-    val screenshotViewer: ScreenshotViewerState? = null
+    val screenshotViewer: ScreenshotViewerState? = null,
+    val oauthState: OAuthDeviceUiState = OAuthDeviceUiState.Idle
 ) {
     val androidApps: List<StoreApp> get() = apps.filter { it.isAndroidApp }
     val otherProjects: List<StoreApp> get() = apps.filter { !it.isAndroidApp }
@@ -104,9 +119,11 @@ class QohubViewModel(application: Application) : AndroidViewModel(application) {
     private val appContext = application.applicationContext
     private val okHttp = (application as QohubApplication).sharedOkHttpClient
     private val apiClient = GitHubApiClient(okHttp)
+    private val oauthClient = GitHubOAuthDeviceClient(okHttp)
     private val storage = QohubStorage(appContext)
     private val installedMonitor = InstalledAppsMonitor(appContext)
     private val apkInstaller = ApkInstaller(appContext, okHttp)
+    private var oauthPollingJob: Job? = null
 
     private val _uiState = MutableStateFlow(StoreUiState())
     val uiState: StateFlow<StoreUiState> = _uiState.asStateFlow()
@@ -156,6 +173,128 @@ class QohubViewModel(application: Application) : AndroidViewModel(application) {
 
         if (shouldAutoSync) {
             refreshCatalog(isPullRefresh = false)
+        }
+        if (savedSettings.githubToken.isNotBlank() && savedSettings.authUser == null) {
+            loadAuthenticatedUser(savedSettings.githubToken, showSnackbarOnSuccess = false)
+        }
+    }
+
+    fun effectiveOAuthClientId(): String =
+        _uiState.value.settings.githubOAuthClientId.trim()
+            .ifBlank { BuildConfig.GITHUB_OAUTH_CLIENT_ID.trim() }
+
+    fun openBrowserLogin(forceClientIdPrompt: Boolean = false) {
+        val clientId = effectiveOAuthClientId()
+        if (forceClientIdPrompt || clientId.isBlank()) {
+            cancelBrowserLogin()
+            _uiState.update { it.copy(oauthState = OAuthDeviceUiState.NeedsClientId) }
+        } else {
+            startBrowserLogin(clientId)
+        }
+    }
+
+    fun startBrowserLogin(clientIdInput: String) {
+        val s = currentStrings()
+        val cleanId = clientIdInput.trim()
+        if (cleanId.isBlank()) {
+            _uiState.update { it.copy(oauthState = OAuthDeviceUiState.Error(s.oauthMissingClientId)) }
+            return
+        }
+
+        // Persist the Client ID locally so next sign-in is 1 tap
+        if (cleanId != _uiState.value.settings.githubOAuthClientId) {
+            val updated = _uiState.value.settings.copy(githubOAuthClientId = cleanId)
+            storage.saveSettings(updated)
+            _uiState.update { it.copy(settings = updated) }
+        }
+
+        oauthPollingJob?.cancel()
+        _uiState.update { it.copy(oauthState = OAuthDeviceUiState.RequestingCode) }
+
+        oauthPollingJob = viewModelScope.launch {
+            runCatching {
+                oauthClient.requestDeviceCode(clientId = cleanId, scope = "read:user", strings = s)
+            }.onSuccess { codeResp ->
+                _uiState.update {
+                    it.copy(
+                        oauthState = OAuthDeviceUiState.WaitingForUser(
+                            userCode = codeResp.userCode,
+                            verificationUri = codeResp.verificationUri
+                        )
+                    )
+                }
+
+                runCatching {
+                    oauthClient.pollForAccessToken(
+                        clientId = cleanId,
+                        deviceCode = codeResp.deviceCode,
+                        initialIntervalSeconds = codeResp.interval,
+                        expiresInSeconds = codeResp.expiresIn,
+                        strings = s
+                    )
+                }.onSuccess { token ->
+                    val authedUser = runCatching {
+                        oauthClient.fetchAuthenticatedUser(token, s)
+                    }.getOrNull()
+
+                    val updated = _uiState.value.settings.copy(
+                        githubToken = token,
+                        authUser = authedUser
+                    )
+                    storage.saveSettings(updated)
+                    _uiState.update {
+                        it.copy(
+                            settings = updated,
+                            oauthState = OAuthDeviceUiState.Idle
+                        )
+                    }
+                    val loginName = authedUser?.login ?: "GitHub"
+                    _events.emit(UiEvent.Snackbar(s.oauthSignedInSuccess(loginName)))
+                    refreshCatalog(isPullRefresh = true)
+                }.onFailure { err ->
+                    if (err is CancellationException) return@onFailure
+                    _uiState.update {
+                        it.copy(oauthState = OAuthDeviceUiState.Error(err.localizedMessage ?: s.oauthUnknownError))
+                    }
+                }
+            }.onFailure { err ->
+                if (err is CancellationException) return@onFailure
+                _uiState.update {
+                    it.copy(oauthState = OAuthDeviceUiState.Error(err.localizedMessage ?: s.oauthUnknownError))
+                }
+            }
+        }
+    }
+
+    fun cancelBrowserLogin() {
+        oauthPollingJob?.cancel()
+        oauthPollingJob = null
+        _uiState.update { it.copy(oauthState = OAuthDeviceUiState.Idle) }
+    }
+
+    fun signOutGitHub() {
+        cancelBrowserLogin()
+        val updated = _uiState.value.settings.copy(githubToken = "", authUser = null)
+        storage.saveSettings(updated)
+        _uiState.update { it.copy(settings = updated) }
+        _events.tryEmit(UiEvent.Snackbar(currentStrings().oauthSignedOut))
+        refreshCatalog(isPullRefresh = true)
+    }
+
+    private fun loadAuthenticatedUser(token: String, showSnackbarOnSuccess: Boolean) {
+        if (token.isBlank()) return
+        val s = currentStrings()
+        viewModelScope.launch {
+            runCatching {
+                oauthClient.fetchAuthenticatedUser(token, s)
+            }.onSuccess { user ->
+                val updated = _uiState.value.settings.copy(authUser = user)
+                storage.saveSettings(updated)
+                _uiState.update { it.copy(settings = updated) }
+                if (showSnackbarOnSuccess) {
+                    _events.emit(UiEvent.Snackbar(s.oauthSignedInSuccess(user.login)))
+                }
+            }
         }
     }
 
@@ -448,11 +587,22 @@ class QohubViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun updateSettings(transform: (StoreSettings) -> StoreSettings) {
-        val updated = transform(_uiState.value.settings)
-        val userChanged = updated.githubUsername != _uiState.value.settings.githubUsername ||
-            updated.githubToken != _uiState.value.settings.githubToken
-        storage.saveSettings(updated)
-        _uiState.update { it.copy(settings = updated) }
+        val prev = _uiState.value.settings
+        val updated = transform(prev)
+        val tokenChanged = updated.githubToken != prev.githubToken
+        val userChanged = updated.githubUsername != prev.githubUsername || tokenChanged
+        val finalSettings = if (tokenChanged && updated.githubToken.isBlank()) {
+            updated.copy(authUser = null)
+        } else if (tokenChanged) {
+            updated.copy(authUser = null)
+        } else {
+            updated
+        }
+        storage.saveSettings(finalSettings)
+        _uiState.update { it.copy(settings = finalSettings) }
+        if (tokenChanged && finalSettings.githubToken.isNotBlank()) {
+            loadAuthenticatedUser(finalSettings.githubToken, showSnackbarOnSuccess = true)
+        }
         if (userChanged) {
             refreshCatalog(isPullRefresh = true)
         }

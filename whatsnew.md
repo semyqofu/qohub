@@ -1,3 +1,9 @@
+## v1.1.0
+
+- **GitHub browser sign-in (OAuth Device Flow)**: added a **GitHub account** card in **Settings** with 1-tap browser login (raises the API limit from 60 to 5,000 req/hr without a backend server or client secret), one-time code copy & open flow, signed-in profile display, sign-out, and optional custom `Client ID` / manual token support.
+- **Smooth carousel indicator**: the hero card dots on **Store** now interpolate width and color continuously as you swipe (`currentPage + currentPageOffsetFraction`) with a steady centered row width.
+- **Reliability fixes**: added explicit `@SerializedName` and R8 `-keep` rules for OAuth Device Flow DTOs and retry handling for transient DNS/network hiccups while polling for authorization.
+
 ## v1.0.1
 
 - **Narrow screen layout fixes**: fixed wrapped/truncated labels on 384dp phones (Sony Xperia A204SO) — single-line **Open** / **Update** buttons on app details, full theme/language toggle labels in **Settings**, clean two-line metadata with non-breaking size units on app cards, and a single-line search placeholder in **Explore**.

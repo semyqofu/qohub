@@ -305,7 +305,12 @@ private fun QohubAppRoot(
                         AppTab.SETTINGS -> SettingsScreen(
                             state = state,
                             hasFloatingBottomBar = !useRail,
+                            initialOAuthClientId = viewModel.effectiveOAuthClientId(),
                             onUpdateSettings = { viewModel.updateSettings(it) },
+                            onStartBrowserLogin = { forcePrompt -> viewModel.openBrowserLogin(forcePrompt) },
+                            onSubmitOAuthClientId = { clientId -> viewModel.startBrowserLogin(clientId) },
+                            onCancelBrowserLogin = { viewModel.cancelBrowserLogin() },
+                            onSignOutGitHub = { viewModel.signOutGitHub() },
                             onOpenUrl = { viewModel.openUrl(it) },
                             onClearApkCache = { viewModel.clearAllApkCache() },
                             onClearImageCache = { viewModel.clearImageCache() }

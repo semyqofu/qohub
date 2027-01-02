@@ -218,6 +218,8 @@ data class CachedApk(
 data class StoreSettings(
     val githubUsername: String = "semyqofu",
     val githubToken: String = "",
+    val githubOAuthClientId: String = "",
+    val authUser: GitHubUser? = null,
     val language: AppLanguage = AppLanguage.SYSTEM,
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val dynamicColor: Boolean = true,

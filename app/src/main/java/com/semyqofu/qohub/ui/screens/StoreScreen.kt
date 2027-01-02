@@ -71,10 +71,13 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.lerp
+import kotlin.math.abs
 import coil.compose.AsyncImage
 import com.semyqofu.qohub.data.model.AppCategory
 import com.semyqofu.qohub.data.model.DownloadState
@@ -485,29 +488,41 @@ private fun FeaturedCarousel(
         }
 
         if (apps.size > 1) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.Center,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                repeat(apps.size) { idx ->
-                    val selected = pagerState.currentPage == idx
-                    Box(
-                        modifier = Modifier
-                            .padding(horizontal = 3.dp)
-                            .height(6.dp)
-                            .width(if (selected) 22.dp else 6.dp)
-                            .clip(CircleShape)
-                            .background(
-                                if (selected) {
-                                    MaterialTheme.colorScheme.primary
-                                } else {
-                                    MaterialTheme.colorScheme.outlineVariant
-                                }
-                            )
-                    )
-                }
-            }
+            CarouselPageIndicator(
+                pageCount = apps.size,
+                currentPageProvider = { pagerState.currentPage + pagerState.currentPageOffsetFraction }
+            )
+        }
+    }
+}
+
+@Composable
+private fun CarouselPageIndicator(
+    pageCount: Int,
+    currentPageProvider: () -> Float,
+    modifier: Modifier = Modifier
+) {
+    val activeColor = MaterialTheme.colorScheme.primary
+    val inactiveColor = MaterialTheme.colorScheme.outlineVariant
+    val pagePosition = currentPageProvider().coerceIn(0f, (pageCount - 1).toFloat())
+
+    Row(
+        modifier = modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        repeat(pageCount) { idx ->
+            val activeFraction = (1f - abs(pagePosition - idx)).coerceIn(0f, 1f)
+            val dotWidth = lerp(6.dp, 22.dp, activeFraction)
+            val dotColor = lerp(inactiveColor, activeColor, activeFraction)
+            Box(
+                modifier = Modifier
+                    .padding(horizontal = 3.dp)
+                    .height(6.dp)
+                    .width(dotWidth)
+                    .clip(CircleShape)
+                    .background(dotColor)
+            )
         }
     }
 }

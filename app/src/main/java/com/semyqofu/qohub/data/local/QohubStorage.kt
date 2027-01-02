@@ -15,9 +15,14 @@ class QohubStorage(context: Context) {
         val raw = prefs.getString(KEY_SETTINGS, null) ?: return StoreSettings()
         return runCatching {
             val parsed = gson.fromJson(raw, StoreSettings::class.java) ?: return@runCatching StoreSettings()
-            // Guard against missing enum fields from older cached JSON versions
+            // Guard against missing fields from older cached JSON versions
             @Suppress("SENSELESS_COMPARISON")
-            if (parsed.language == null) parsed.copy(language = AppLanguage.SYSTEM) else parsed
+            var sanitized = if (parsed.language == null) parsed.copy(language = AppLanguage.SYSTEM) else parsed
+            @Suppress("SENSELESS_COMPARISON")
+            if (sanitized.githubOAuthClientId == null) sanitized = sanitized.copy(githubOAuthClientId = "")
+            @Suppress("SENSELESS_COMPARISON")
+            if (sanitized.githubToken == null) sanitized = sanitized.copy(githubToken = "")
+            sanitized
         }.getOrDefault(StoreSettings())
     }
 

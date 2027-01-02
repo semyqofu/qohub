@@ -1,6 +1,10 @@
 package com.semyqofu.qohub.ui.screens
 
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
 import android.os.Build
+import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -24,12 +28,16 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.Login
+import androidx.compose.material.icons.automirrored.rounded.Logout
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.BrightnessAuto
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.CleaningServices
+import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.DarkMode
 import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material.icons.rounded.Key
 import androidx.compose.material.icons.rounded.LightMode
 import androidx.compose.material.icons.rounded.Palette
@@ -37,9 +45,11 @@ import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.Storage
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
@@ -64,13 +74,19 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.semyqofu.qohub.BuildConfig
 import com.semyqofu.qohub.data.model.StoreSettings
 import com.semyqofu.qohub.ui.FormatUtils
+import com.semyqofu.qohub.ui.OAuthDeviceUiState
 import com.semyqofu.qohub.ui.StoreUiState
 import com.semyqofu.qohub.ui.components.QohubBrandLogo
 import com.semyqofu.qohub.ui.i18n.AppLanguage
@@ -85,13 +101,19 @@ import com.semyqofu.qohub.ui.theme.ThemePalette
 fun SettingsScreen(
     state: StoreUiState,
     hasFloatingBottomBar: Boolean,
+    initialOAuthClientId: String,
     onUpdateSettings: ((StoreSettings) -> StoreSettings) -> Unit,
+    onStartBrowserLogin: (Boolean) -> Unit,
+    onSubmitOAuthClientId: (String) -> Unit,
+    onCancelBrowserLogin: () -> Unit,
+    onSignOutGitHub: () -> Unit,
     onOpenUrl: (String) -> Unit,
     onClearApkCache: () -> Unit,
     onClearImageCache: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val s = LocalStrings.current
+    val context = LocalContext.current
     val settings = state.settings
     var showUsernameDialog by remember { mutableStateOf(false) }
     var showTokenDialog by remember { mutableStateOf(false) }
@@ -201,6 +223,149 @@ fun SettingsScreen(
                                 Icon(Icons.Rounded.Edit, null, Modifier.size(16.dp))
                                 Spacer(Modifier.width(6.dp))
                                 Text(s.sourceButton)
+                            }
+                        }
+                    }
+                }
+            }
+
+            // GitHub Account (Browser OAuth Device Flow + Token fallback)
+            item(key = "account") {
+                val isSignedIn = settings.githubToken.isNotBlank()
+                val authUser = settings.authUser
+                SettingsSectionCard(
+                    title = s.accountSectionTitle,
+                    icon = Icons.Rounded.Key
+                ) {
+                    if (isSignedIn) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(MdSpacing.sm),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Surface(
+                                shape = CircleShape,
+                                color = MaterialTheme.colorScheme.primaryContainer,
+                                modifier = Modifier.size(44.dp)
+                            ) {
+                                if (!authUser?.avatarUrl.isNullOrBlank()) {
+                                    AsyncImage(
+                                        model = authUser.avatarUrl,
+                                        contentDescription = authUser.login,
+                                        contentScale = ContentScale.Crop,
+                                        modifier = Modifier.fillMaxSize()
+                                    )
+                                } else {
+                                    Box(contentAlignment = Alignment.Center) {
+                                        Icon(
+                                            imageVector = Icons.Rounded.Person,
+                                            contentDescription = null,
+                                            tint = MaterialTheme.colorScheme.onPrimaryContainer
+                                        )
+                                    }
+                                }
+                            }
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = authUser?.name?.takeIf { it.isNotBlank() }
+                                        ?: authUser?.login?.let { "@$it" }
+                                        ?: "GitHub",
+                                    style = MaterialTheme.typography.titleSmall,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                                Text(
+                                    text = if (state.rateLimitRemaining != null) {
+                                        s.accountSignedInSubtitle(state.rateLimitRemaining.toString())
+                                    } else {
+                                        s.tokenSetSubtitle
+                                    },
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
+                        Spacer(Modifier.height(MdSpacing.sm))
+                        Row(horizontalArrangement = Arrangement.spacedBy(MdSpacing.xs)) {
+                            OutlinedButton(
+                                onClick = { showTokenDialog = true },
+                                shape = CircleShape,
+                                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 0.dp),
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .height(40.dp)
+                            ) {
+                                Icon(Icons.Rounded.Key, null, Modifier.size(16.dp))
+                                Spacer(Modifier.width(6.dp))
+                                Text(s.tokenButton, maxLines = 1, softWrap = false)
+                            }
+                            FilledTonalButton(
+                                onClick = onSignOutGitHub,
+                                shape = CircleShape,
+                                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 0.dp),
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .height(40.dp)
+                            ) {
+                                Icon(Icons.AutoMirrored.Rounded.Logout, null, Modifier.size(16.dp))
+                                Spacer(Modifier.width(6.dp))
+                                Text(s.signOut, maxLines = 1, softWrap = false)
+                            }
+                        }
+                    } else {
+                        Text(
+                            text = s.accountSignedOutSubtitle,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Spacer(Modifier.height(MdSpacing.sm))
+                        Button(
+                            onClick = { onStartBrowserLogin(false) },
+                            shape = CircleShape,
+                            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 0.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(44.dp)
+                        ) {
+                            Icon(Icons.AutoMirrored.Rounded.Login, null, Modifier.size(18.dp))
+                            Spacer(Modifier.width(8.dp))
+                            Text(
+                                text = s.signInWithBrowser,
+                                maxLines = 1,
+                                softWrap = false,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                        Spacer(Modifier.height(MdSpacing.xs))
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(MdSpacing.xs),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            OutlinedButton(
+                                onClick = { showTokenDialog = true },
+                                shape = CircleShape,
+                                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 0.dp),
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .height(40.dp)
+                            ) {
+                                Icon(Icons.Rounded.Key, null, Modifier.size(16.dp))
+                                Spacer(Modifier.width(6.dp))
+                                Text(s.tokenButton, maxLines = 1, softWrap = false)
+                            }
+                            TextButton(
+                                onClick = { onStartBrowserLogin(true) },
+                                shape = CircleShape,
+                                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 0.dp),
+                                modifier = Modifier.height(40.dp)
+                            ) {
+                                Text(
+                                    text = s.oauthChangeClientId,
+                                    style = MaterialTheme.typography.labelMedium,
+                                    maxLines = 1,
+                                    softWrap = false
+                                )
                             }
                         }
                     }
@@ -434,46 +599,6 @@ fun SettingsScreen(
                             onUpdateSettings { st -> st.copy(showOtherProjects = enabled) }
                         }
                     )
-                    HorizontalDivider(
-                        modifier = Modifier.padding(vertical = MdSpacing.xs),
-                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)
-                    )
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(14.dp))
-                            .clickable { showTokenDialog = true }
-                            .padding(vertical = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(MdSpacing.sm)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Rounded.Key,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary
-                        )
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = s.githubTokenTitle,
-                                style = MaterialTheme.typography.titleSmall,
-                                color = MaterialTheme.colorScheme.onSurface
-                            )
-                            Text(
-                                text = if (settings.githubToken.isBlank()) {
-                                    s.tokenUnsetSubtitle
-                                } else {
-                                    s.tokenSetSubtitle
-                                },
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-                        Text(
-                            text = if (settings.githubToken.isBlank()) s.add else s.edit,
-                            style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                    }
                 }
             }
 
@@ -574,6 +699,187 @@ fun SettingsScreen(
                     }
                 }
             }
+        }
+    }
+
+    // GitHub OAuth Device Flow Dialog
+    when (val oauth = state.oauthState) {
+        OAuthDeviceUiState.Idle -> Unit
+
+        OAuthDeviceUiState.NeedsClientId -> {
+            var clientIdInput by remember(initialOAuthClientId) { mutableStateOf(initialOAuthClientId) }
+            AlertDialog(
+                onDismissRequest = onCancelBrowserLogin,
+                title = { Text(s.oauthDialogTitle) },
+                text = {
+                    Column(verticalArrangement = Arrangement.spacedBy(MdSpacing.xs)) {
+                        Text(
+                            text = s.oauthSetupBody,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        FilledTonalButton(
+                            onClick = { onOpenUrl("https://github.com/settings/applications/new") },
+                            shape = CircleShape,
+                            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 0.dp),
+                            modifier = Modifier.height(38.dp)
+                        ) {
+                            Icon(Icons.AutoMirrored.Rounded.OpenInNew, null, Modifier.size(16.dp))
+                            Spacer(Modifier.width(6.dp))
+                            Text(s.oauthCreateAppButton, maxLines = 1, softWrap = false)
+                        }
+                        OutlinedTextField(
+                            value = clientIdInput,
+                            onValueChange = { clientIdInput = it },
+                            label = { Text(s.oauthClientIdLabel) },
+                            singleLine = true,
+                            shape = RoundedCornerShape(16.dp),
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
+                },
+                confirmButton = {
+                    TextButton(
+                        enabled = clientIdInput.trim().isNotEmpty(),
+                        onClick = { onSubmitOAuthClientId(clientIdInput.trim()) }
+                    ) {
+                        Text(s.oauthContinue)
+                    }
+                },
+                dismissButton = {
+                    TextButton(onClick = onCancelBrowserLogin) {
+                        Text(s.cancel)
+                    }
+                }
+            )
+        }
+
+        OAuthDeviceUiState.RequestingCode -> {
+            AlertDialog(
+                onDismissRequest = onCancelBrowserLogin,
+                title = { Text(s.oauthDialogTitle) },
+                text = {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(MdSpacing.md)
+                    ) {
+                        CircularProgressIndicator(strokeWidth = 3.dp, modifier = Modifier.size(28.dp))
+                        Text(
+                            text = s.oauthRequestingCode,
+                            style = MaterialTheme.typography.bodyMedium
+                        )
+                    }
+                },
+                confirmButton = {},
+                dismissButton = {
+                    TextButton(onClick = onCancelBrowserLogin) {
+                        Text(s.cancel)
+                    }
+                }
+            )
+        }
+
+        is OAuthDeviceUiState.WaitingForUser -> {
+            AlertDialog(
+                onDismissRequest = onCancelBrowserLogin,
+                title = { Text(s.oauthDialogTitle) },
+                text = {
+                    Column(
+                        verticalArrangement = Arrangement.spacedBy(MdSpacing.sm),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(
+                            text = s.oauthCodeInstruction,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            textAlign = TextAlign.Center
+                        )
+                        Surface(
+                            shape = RoundedCornerShape(20.dp),
+                            color = MaterialTheme.colorScheme.primaryContainer,
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text(
+                                text = oauth.userCode,
+                                style = MaterialTheme.typography.headlineMedium.copy(
+                                    fontFamily = FontFamily.Monospace,
+                                    fontWeight = FontWeight.Bold,
+                                    letterSpacing = 3.sp
+                                ),
+                                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier.padding(vertical = 14.dp, horizontal = 12.dp)
+                            )
+                        }
+                        Button(
+                            onClick = {
+                                val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                                clipboard.setPrimaryClip(ClipData.newPlainText("GitHub code", oauth.userCode))
+                                Toast.makeText(context, s.oauthCodeCopied, Toast.LENGTH_SHORT).show()
+                                onOpenUrl(oauth.verificationUri)
+                            },
+                            shape = CircleShape,
+                            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 0.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(44.dp)
+                        ) {
+                            Icon(Icons.Rounded.ContentCopy, null, Modifier.size(16.dp))
+                            Spacer(Modifier.width(8.dp))
+                            Text(s.oauthCopyAndOpen, maxLines = 1, softWrap = false)
+                        }
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(MdSpacing.xs)
+                        ) {
+                            CircularProgressIndicator(strokeWidth = 2.5.dp, modifier = Modifier.size(16.dp))
+                            Text(
+                                text = s.oauthWaitingBrowser,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                },
+                confirmButton = {},
+                dismissButton = {
+                    TextButton(onClick = onCancelBrowserLogin) {
+                        Text(s.cancel)
+                    }
+                }
+            )
+        }
+
+        is OAuthDeviceUiState.Error -> {
+            AlertDialog(
+                onDismissRequest = onCancelBrowserLogin,
+                icon = {
+                    Icon(
+                        imageVector = Icons.Rounded.ErrorOutline,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.error
+                    )
+                },
+                title = { Text(s.oauthDialogTitle) },
+                text = {
+                    Text(
+                        text = oauth.message,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                },
+                confirmButton = {
+                    TextButton(onClick = { onStartBrowserLogin(true) }) {
+                        Text(s.oauthChangeClientId)
+                    }
+                },
+                dismissButton = {
+                    TextButton(onClick = onCancelBrowserLogin) {
+                        Text(s.close)
+                    }
+                }
+            )
         }
     }
 

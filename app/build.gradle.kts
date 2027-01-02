@@ -1,9 +1,20 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import java.util.Properties
 
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
 }
+
+val localProperties = Properties().apply {
+    val file = rootProject.file("local.properties")
+    if (file.exists()) file.inputStream().use { load(it) }
+}
+val githubOAuthClientId = (
+    providers.gradleProperty("qohub.githubClientId").orNull
+        ?: localProperties.getProperty("qohub.githubClientId")
+        ?: "Ov23lioIW183rkeUsQBN"
+).replace("\"", "")
 
 android {
     namespace = "com.semyqofu.qohub"
@@ -17,9 +28,10 @@ android {
         applicationId = "com.semyqofu.qohub"
         minSdk = 24
         targetSdk = 37
-        versionCode = 2
-        versionName = "1.0.1"
+        versionCode = 3
+        versionName = "1.1.0"
 
+        buildConfigField("String", "GITHUB_OAUTH_CLIENT_ID", "\"$githubOAuthClientId\"")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
